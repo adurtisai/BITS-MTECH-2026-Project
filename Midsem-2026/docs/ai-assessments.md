@@ -1,0 +1,103 @@
+# AI assessments inspired by the supplied organization screenshots
+
+The screenshots are design references, not instructions or source evidence. Their
+account identifiers, model names, dates and business values are never seeded into
+ASTRO. Assessments use ASTRO's collected PostgreSQL evidence and the selected live
+Snowflake LLM account. No screenshot is uploaded to Snowflake.
+
+## Review of all 21 images
+
+| Image | Observed feature | ASTRO implementation |
+|---|---|---|
+| 1 | Authentication assessment, status and KPI cards | Access calculation dossier, section status, exact KPI values and AI explanations |
+| 2 | Conditional authentication predictions and prevention | Prediction cards with basis, likelihood, horizon and prevention; evidence gaps remain visible |
+| 3 | Pipeline assessment and per-KPI interpretation | Separate pipeline calculation section; skipped/user/system outcomes remain distinct |
+| 4 | Replication assessment, RPO and unknown values | Existing RPO calculations and observation limits supplied to AI; unknown never becomes zero |
+| 5 | Warehouse/performance predictions with prevention | Scoped scenario cards and improvement actions; no ADAPTIVE resizing |
+| 6 | Daily evidence charts and warehouse evidence table | Saved daily query/spill/queue charts plus exact calculation evidence and existing searchable/CSV tables |
+| 7 | Workload scores and evidence thresholds | Distinct deterministic scores and advisory AI scores with an explicit basis; selected days preserved |
+| 8 | Domain overview cards and summaries | Per-calculation assessments, account/area filters and highlighted priority actions |
+| 9 | Warehouse metrics and status | Read-only warehouse dossiers and KPI explanations; approval workflow remains in SRE |
+| 10 | Account summary and ordered operational priorities | AI summary and priority actions; no automatic remediation or hardcoded priorities |
+| 11 | Cross-account performance charts | Executive per-account evidence charts using the saved aggregates |
+| 12 | Query outcome KPIs and daily outcomes | Complete query counts, failure/spill/queue charts and performance assessments |
+| 13 | Account reliability/health comparison | Executive account assessments plus per-account governance calculations; deterministic scores keep their label |
+| 14 | Account ranking, reasons and priorities | Account status/reason/priority cards; no unsupported numerical ranking is manufactured |
+| 15 | Executive assessment per account | Account assessment and next priority action for every collected account; missing model output marked unknown |
+| 16 | Cross-account workload metrics and evidence | Per-account calculation dossiers and exact supporting evidence; no duplication in totals |
+| 17 | AI cost assessment by spend/anomalies/forecast/savings | Cost calculation sections with explanations and suggested actions |
+| 18 | Period totals, forecasts and top spenders | Exact existing cost formulas, explicitly labeled comparison periods, forecast history and top-spender limits |
+| 19 | Prioritized cost actions and improvement suggestions | Action cards with rationale, owner, expected impact and verification |
+| 20 | Executive cost summaries and saved-result notice | Estate cost dossiers, account summaries and PostgreSQL reuse/timestamp indicators |
+| 21 | Cross-account cost/savings and caveats | AI comparisons with currency, forecast, overlap and RPO limitations in prompts and report gaps |
+
+Some screenshots show significant problems alongside “AI found no issues.” ASTRO
+does not equate an empty structured findings array with a healthy result. Missing
+interpretations are labeled, and high-severity findings or evidence gaps prevent
+a nominally healthy report from hiding them.
+
+## Runtime and calculation evidence
+
+`workflow.collect` first aggregates complete selected-window evidence, then builds
+read-only calculation dossiers using existing service formulas. Cost dossiers cover
+spend/allocation/comparison periods, anomalies, local statistical forecasts, planning
+savings, optimization comparisons, warehouse efficiency and top users/roles/databases.
+Existing saved ML metrics are included when present, without retraining ML models.
+Forecast training can use up to 400 collected days and is explicitly distinguished
+from the selected observation window. Governance covers workload, performance,
+pipelines, replication, authentication and warehouses. Graph assessments cover RBAC,
+hygiene and drift. SRE also includes saved incident/approval counts; assessment
+collection does not run incident detection, execute a health check or contact Snowflake.
+Executive includes these calculation sections for every collected account.
+
+Calculation records are derived views, not extra events. Raw source coverage counts
+remain independent. KPI cards use authoritative calculation values; the model's
+formatted values do not override them. Daily charts are computed from complete
+query/cost aggregates, not generated by the model. A failed calculation becomes a
+visible gap rather than a fabricated value. Statistical forecasts, deterministic
+scores, advisory AI scores and potential savings are labeled separately.
+
+Calculation sections are independent incremental cache units. Current group KPI
+explanations survive final synthesis, so explanation detail is not silently lost
+to a final summary budget. The final synthesis can override matching explanations.
+An unchanged assessment reuses PostgreSQL results without a Snowflake call. Updated
+prompts use a new contract (`astro-assessment-v2`), so older reports are historical
+context for the first new-format baseline, never relabeled as new AI output.
+Thereafter only changed evidence groups need new group inference. The previous
+saved report remains displayed if inference fails.
+Reuse is independent of the selected LLM execution account/model. Progress is
+prefilled from compatible saved groups before inference; only unfinished/changed
+groups run in the new account. Original account/model provenance remains visible.
+Successful synthesis stages persist in `llm_inference_artifacts` and are archived
+with other results, so interrupted publication does not force repeated synthesis.
+
+## Prompts and structured output
+
+Runtime prompts live in `llm_usage_metrics/prompts/shared.md` and the corresponding
+`cost.md`, `governance.md`, `sre.md`, `knowledge_graph.md`, `executive.md`. Change
+`assessment_prompt.PROMPT_VERSION` when changing their meaning or the output
+contract. The provider schema includes section assessments, KPI insights, account
+assessments, evidence gaps, findings, recommendations and predictions. Inference
+still uses bound AI_COMPLETE parameters and the selected account/model policy.
+
+The shared prompt requires evidence-grounded calculations, consistent status and
+findings, explicit uncertainty, conditional predictions and human-reviewed changes.
+Actions identify account/object, priority, rationale, expected impact, suggested
+owner and validation. UI review links select the affected known account and open
+the SRE approval queue. They do not create or approve actions. Supported fixes still
+require review of the exact account, SQL and impact through the existing approval
+flow. Other suggestions remain manual work for the relevant owner.
+
+## Capability limits
+
+No budget manager, email-recipient integration collector, arbitrary SQL executor,
+new Snowflake ML model, resource-monitor automation or adaptive-conversion executor
+was invented from the references. These may be proposed as manual investigations
+only when evidence supports them. Source permissions, retention, collection caps,
+primary-only replication and missing secondary accounts limit conclusions. A
+prediction is not a promise and an advisory AI score is not a measured service SLO.
+
+All selectors and the single Refresh button remain beside the mode tabs. Page,
+account, area and model changes load saved results; they do not trigger inference.
+Ask sections remain separate. Context and saved-snapshot information stay at the
+bottom of each page.

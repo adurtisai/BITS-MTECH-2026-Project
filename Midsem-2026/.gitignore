@@ -1,8 +1,23 @@
+# Local environments and generated output
 .venv/
 node_modules/
 __pycache__/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+*.pyc
+*.log
+*.tsbuildinfo
+# Credentials and local configuration
 .env
-data/secrets.key
-data/*.log
-portal/dist/
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.p12
+# Runtime snapshots, account data, reports, caches and model weights
+data/**
+!data/.gitkeep
+*.safetensors

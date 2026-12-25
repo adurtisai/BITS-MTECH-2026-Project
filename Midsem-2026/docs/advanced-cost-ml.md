@@ -1,0 +1,35 @@
+# Advanced Cost Agent ML and digital twin
+
+The existing Cost Agent calculations and Snowflake-native comparison remain intact. Three additional tabs under ML are available: Advanced forecasts, Advanced anomalies, and Digital twin. The page Refresh button or explicit Run button starts a local background job. Merely opening a page or changing a selection reads saved PostgreSQL results.
+
+## Forecasting
+
+Weekly SARIMA, LightGBM with calendar and past-only lag/rolling features, and pretrained Chronos-Bolt Tiny run locally. SARIMA tries (1,1,1)(1,0,0,7), then (1,0,0)(1,0,0,7) if convergence fails; each specification has bounded optimizer retries. A nonconverged fit is never published. Chronos weights live in `data/models/chronos-bolt-tiny`; workers use `local_files_only=True`. On another installation, install requirements and run `python scripts/setup_cost_models.py` once. Weight content hashes identify cached Chronos artifacts. No time-series data is uploaded to Hugging Face, and no AI_COMPLETE or native Snowflake training call is made by these tools.
+
+Disjoint warehouse x tenant leaves include an explicit non-warehouse-services bucket. Bottom-up grouped reconciliation sums those same leaves into warehouse, tenant and account totals. No independently fitted parent forecast can contradict its components. An engine is withheld if any leaf fails, rather than reporting an incomplete account total. History uses the latest 400 collected days; all leaves share calendar dates and missing observations are zero-filled. Coverage metadata is available per leaf. A selection with over 200 leaves requires an explicit filter rather than silent truncation.
+
+Training, 28-day forward calibration, and an untouched 14-day holdout are chronological. A minimum of 98 calendar days is required. Finite-sample split conformal quantiles use absolute calibration forecast residuals. Each aggregated level calibrates its own uncertainty; points reconcile, independently calibrated bounds do not sum. Nominal coverage is 90%, and measured holdout coverage, width, MAE, RMSE, WAPE and bias are reported. Undercoverage is explicitly flagged. Time dependence, distribution shift and horizons beyond the 28-day calibration horizon limit coverage claims; these are empirical ranges, not a guaranteed service level.
+
+## Anomalies
+
+The separate data-generator UI publishes labelled normal, cost-spike, queue-burst, spill, runaway-query and combined scenarios only for snwflk1/2/3. Benchmark-only generation leaves operational snapshots and all live account rows unchanged. Future full reference generations also include labels. Each seed/date defines a reproducible version, with chronological train, validation and test partitions. Detector training uses normal training rows and thresholds use normal validation rows; labels in the test set are used only for final scoring.
+
+Robust weekday spikes, Isolation Forest, novelty LOF and a bottleneck MLP autoencoder are scored on the same held-out samples. Precision, recall, F1, PR-AUC, ROC-AUC, false-positive rate, confusion counts and per-scenario recall are reported. Synthetic scores are not claimed as live accuracy.
+
+Collected-data detectors use eight cost/workload features. Missing historical query coverage is not treated as a zero workload: feature history starts where query evidence exists. Earlier history fits the models; a subsequent calibration slice sets thresholds before the displayed window. LOF scores only unseen data, not its own training rows. A flag requires two detectors or a robust weekday cost spike. Each triggering detector gets exact interventional SHAP across all 256 feature coalitions and a fixed earlier-history background. SHAP explains the actual score, not a surrogate. It is reported in anomaly-score units, not credits or causal effects.
+
+User/warehouse attribution ranks measured attributed credit increases versus the previous four same weekdays. Query IDs rank by observed attributed credits. These overlapping contributor lists are evidence for investigation, not causal proof. Unattributed, idle and non-query service credits are explicit. Feature explanations are checkpointed independently.
+
+## Query replay
+
+The simulator uses collected arrival timestamps and execution durations in a bounded FCFS discrete-event scheduler. Controls include target warehouse size, auto-suspend, concurrency slots, runtime elasticity, resume latency and a nominal credit-rate multiplier. Billing includes per-second compute with a 60-second minimum each resume. Changed size affects execution duration; changed idle gaps affect resume counts and billable time. Savings compare actual replay alternatives rather than applying fixed percentages.
+
+Repeated query hashes observed at multiple sizes estimate runtime elasticity when at least three matched pairs exist. Otherwise the UI reports the user's assumption and a sensitivity sweep. Query history now collects WAREHOUSE_SIZE during future explicit Snowflake collections. Existing missing historical sizes fall back to current size and are counted. Nominal rates are standard Gen1; generation/contract differences require the explicit multiplier. Adaptive, Snowpark-optimized and multi-cluster configurations are excluded from this single-cluster model. Compilation, cache, locks, spills, QAS and other resource effects are not fully simulated. More than 100,000 queries requires a shorter window rather than silent sampling. Examples show 200 queries; summaries use the entire bounded workload.
+
+Baseline credit error is measured against collected compute metering without forcing an artificial fit. Realized validation replays pre-change queries under a recorded size/auto-suspend change and compares predicted savings to observed pre/post compute credits per query, excluding the mixed event day. Unknown settings or insufficient history produce an explicit unvalidated result. Workload changes remain confounders even for a comparable event. No ALTER WAREHOUSE statement is executed.
+
+## Persistence and resource bounds
+
+`cost_lab_cache` holds immutable content-keyed artifacts, including individual calibration/holdout/future predictions; `cost_lab_views` holds the last published report per selection; `cost_lab_jobs` holds durable progress and cancellation. Matching work survives page/API restarts. Completed artifact keys do not include the LLM execution account. Heavy jobs serialize behind a PostgreSQL session lock before importing Torch; CPU threads are bounded to keep the portal responsive. Stop requests finish the current checkpoint and retain previous published results. Failed/interrupted jobs never erase a successful previous report.
+
+References: [Chronos](https://github.com/amazon-science/chronos-forecasting), [LightGBM](https://lightgbm.readthedocs.io/en/stable/pythonapi/lightgbm.LGBMRegressor.html), [LOF novelty scoring](https://scikit-learn.org/stable/modules/outlier_detection.html), [Snowflake compute billing](https://docs.snowflake.com/en/user-guide/cost-understanding-compute).

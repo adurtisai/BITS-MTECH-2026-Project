@@ -1,0 +1,8 @@
+import {useState} from 'react';
+import {api,useData,Row} from '../api';
+import {Panel,DataTable,Load,Tabs} from '../components/common';
+export default function AnalysisArchives(){
+ const r=useData('/api/archives');const [selected,setSelected]=useState<Row|null>(null),[mode,setMode]=useState('deterministic'),[records,setRecords]=useState<Row[]>([]),[error,setError]=useState(''),[offset,setOffset]=useState(0);
+ async function view(a:Row,m:string,page=0){setSelected(a);setMode(m);setOffset(page);setError('');try{setRecords((await api('/api/archives/'+a.id+'/results?mode='+m+'&offset='+page)).results)}catch(e:any){setError(e.message)}}
+ return <><Load loading={r.loading} error={r.error||error}/><Panel title="Previous analysis databases"><p>Each data collection archives the previous deterministic and LLM results into a separate PostgreSQL database.</p>{r.data?.archives.map((a:Row)=><div className="sre-item" key={a.id}><strong>{a.database_name}</strong><p>{new Date(a.created_at).toLocaleString()} · {a.reason} · {a.status}</p><button disabled={a.status!=='complete'} onClick={()=>view(a,mode)}>View stored analyses</button></div>)}</Panel>{selected&&<Panel title={selected.database_name}><Tabs items={['deterministic','llm']} value={mode} onChange={m=>view(selected,m)}/><DataTable rows={records}/><div className="sre-actions"><button disabled={offset===0} onClick={()=>view(selected,mode,Math.max(0,offset-100))}>Previous archive records</button><button disabled={records.length<100} onClick={()=>view(selected,mode,offset+100)}>Next archive records</button></div><details><summary>Full archived information</summary><pre>{JSON.stringify(records,null,2)}</pre></details></Panel>}</>;
+}

@@ -58,3 +58,16 @@ from the explicit Refresh/Ask workflow in the selected Snowflake LLM account.
 The portal runs assessments as [durable background jobs](docs/background-assessments.md).
 Progress and results survive page navigation and API restarts; reconnecting polls
 the same job and never starts duplicate inference.
+
+
+## Installing this source snapshot
+
+This folder contains the ASTRO-Main application source, tests, SQL, extracted prompt sources and dependency lockfiles. Local account configuration, PostgreSQL contents, collected account evidence, model weights, logs, virtual environments and frontend build output are excluded. The standalone data-generator is a separate project and is not part of this folder.
+
+1. Install Python 3.12, Node 20+ and a compatible PostgreSQL server.
+2. Copy `.env.example` to `.env` and supply your own database credentials.
+3. Create `.venv` and install `requirements.txt` (the reviewed environment versions are recorded in `requirements.lock.txt`).
+4. Install the portal dependencies from `portal/package.json` and its pnpm lockfile.
+5. Run `start-local.cmd -Build` from this folder. It initialises the schema and reference data when required and builds the portal. Optional pretrained forecast weights must be provisioned locally before using the corresponding model; these are not uploaded.
+
+Account connections are configured through the portal after installation. Never commit `.env`, `data/secrets.key`, account exports or collected operational data.

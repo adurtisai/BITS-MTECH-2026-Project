@@ -1,0 +1,16 @@
+tenants:
+  - tenant: T001-PROD
+    client: T001
+    env: PROD
+    label: Production tenant
+    apps: [VEGASYS, VEGAENT, WHSA, INTEGRATION, OPSHUB, PORTAL, FLOWX_INTEGRATION, MDMA, LEDG, PFA, VLX, MKTDL, INFO360, CALA, AIDSK, QCA, CLSA, ASSIST, RPTA, RSKA]
+  - tenant: T001-PPD
+    client: T001
+    env: PPD
+    label: Pre-production twin
+    apps: [VEGASYS, VEGAENT, WHSA, INTEGRATION, OPSHUB, PORTAL, FLOWX_INTEGRATION, MDMA, LEDG, PFA, VLX, MKTDL, INFO360, CALA, AIDSK, QCA, CLSA, ASSIST, RPTA, RSKA]
+  - tenant: T004-DEV
+    client: T004
+    env: DEV
+    label: Development tenant
+    apps: [QCA, RPTA, CALA, WHSA, MDMA]
